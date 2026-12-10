@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>ParkCheck</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #fff; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0;
+    --ok: #15803d; --ok-bg: #dcfce7; --warn: #b45309; --warn-bg: #fef3c7; --no: #b91c1c; --no-bg: #fee2e2;
+    --accent: #0f172a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1020; --card: #141a2e; --ink: #e5e7eb; --muted: #94a3b8; --line: #263049;
+      --ok: #4ade80; --ok-bg: #12301f; --warn: #fbbf24; --warn-bg: #33270b; --no: #f87171; --no-bg: #3a1414;
+      --accent: #e5e7eb;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 -apple-system, system-ui, sans-serif;
+         padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+  main { max-width: 520px; margin: 0 auto; display: grid; gap: 14px; }
+  h1 { font-size: 20px; margin: 4px 0 0; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0; font-size: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .snap { display: block; width: 100%; padding: 18px; border: 0; border-radius: 14px; background: var(--accent); color: var(--bg);
+          font-size: 18px; font-weight: 600; text-align: center; cursor: pointer; }
+  input[type=file] { display: none; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+  textarea, input[type=text], input[type=datetime-local] { width: 100%; font: inherit; padding: 10px; border-radius: 10px;
+          border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  textarea { min-height: 72px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  .row label { font-size: 14px; color: var(--muted); }
+  button.small { font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line);
+          background: var(--card); color: var(--ink); cursor: pointer; }
+  #photo { width: 100%; border-radius: 10px; display: none; max-height: 280px; object-fit: contain; background: #000; }
+  .verdict { border-radius: 14px; padding: 16px; }
+  .verdict.yes { background: var(--ok-bg); color: var(--ok); }
+  .verdict.soon { background: var(--warn-bg); color: var(--warn); }
+  .verdict.no { background: var(--no-bg); color: var(--no); }
+  .verdict .big { font-size: 26px; font-weight: 700; margin: 0; }
+  .verdict .why { margin: 4px 0 0; font-weight: 500; }
+  .verdict ul { margin: 8px 0 0; padding-left: 18px; color: var(--ink); font-size: 14px; }
+  .read h2 { font-size: 14px; color: var(--muted); font-weight: 600; margin: 0 0 6px; text-transform: uppercase; letter-spacing: .04em; }
+  .plate { padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .plate:first-of-type { border-top: 0; }
+  .plate code { color: var(--muted); font-size: 13px; }
+  .warn { color: var(--warn); font-size: 14px; }
+  .status { color: var(--muted); text-align: center; }
+  .error { color: var(--no); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>ParkCheck</h1>
+    <p class="sub">Photograph the whole sign pole. Victorian signs.</p>
+  </header>
+
+  <label class="snap" for="camera">📷 Check a sign</label>
+  <input id="camera" type="file" accept="image/*" capture="environment">
+
+  <img id="photo" alt="Sign photo">
+  <p id="status" class="status" hidden></p>
+
+  <section id="result" hidden>
+    <div id="verdict" class="verdict"></div>
+  </section>
+
+  <section id="read" class="card read" hidden>
+    <h2>What I read</h2>
+    <div id="plates"></div>
+    <p id="uncertain" class="warn" hidden></p>
+  </section>
+
+  <details class="card">
+    <summary>Testing &amp; settings</summary>
+    <div class="row" style="flex-direction:column;align-items:stretch">
+      <label for="signText">Type a sign instead of a photo</label>
+      <textarea id="signText" placeholder="e.g. 2P METER 7:30AM-6:30PM MON-FRI, CLEARWAY 4:30PM-6:30PM MON-FRI TOW AWAY"></textarea>
+      <button class="small" id="readText">Read text</button>
+    </div>
+    <div class="row" style="flex-direction:column;align-items:stretch">
+      <label for="when">Pretend it's this time (blank = now)</label>
+      <input id="when" type="datetime-local">
+    </div>
+    <div class="row">
+      <label for="permit">My resident permit area</label>
+      <input id="permit" type="text" placeholder="e.g. B" style="width:90px">
+    </div>
+  </details>
+</main>
+
+<script type="module">
+import { evaluate, formatTime, formatLimit } from "/rules.js";
+
+const $ = (id) => document.getElementById(id);
+let lastSigns = null;
+
+// Settings are per-device conveniences; the app works without them.
+const store = {
+  get(k) { try { return localStorage.getItem(k) ?? ""; } catch { return ""; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+$("permit").value = store.get("permitZone");
+$("permit").addEventListener("input", (e) => { store.set("permitZone", e.target.value.trim()); rerender(); });
+$("when").addEventListener("input", rerender);
+
+$("camera").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  $("photo").src = URL.createObjectURL(file);
+  $("photo").style.display = "block";
+  const image = await shrink(file);
+  await ask({ image });
+  e.target.value = "";
+});
+
+$("readText").addEventListener("click", () => {
+  const text = $("signText").value.trim();
+  if (!text) return;
+  $("photo").style.display = "none";
+  ask({ text });
+});
+
+// Phone photos are huge (and often HEIC); re-encode as a ~1568px JPEG,
+// which is plenty to read a sign and keeps uploads fast.
+async function shrink(file, max = 1568) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+  return { mediaType: "image/jpeg", data: dataUrl.split(",")[1] };
+}
+
+async function ask(payload) {
+  setStatus("Reading the sign…");
+  $("result").hidden = $("read").hidden = true;
+  try {
+    const res = await fetch("/api/read-sign", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `Server error ${res.status}`);
+    lastSigns = data;
+    setStatus("");
+    rerender();
+  } catch (err) {
+    setStatus(err.message, true);
+  }
+}
+
+function setStatus(msg, isError = false) {
+  $("status").hidden = !msg;
+  $("status").textContent = msg;
+  $("status").classList.toggle("error", isError);
+}
+
+function rerender() {
+  if (!lastSigns) return;
+  const data = lastSigns;
+  if (!data.readable || !data.signs.length) {
+    setStatus("I couldn't find a readable parking sign. Try closer, straight on, with the whole pole in frame.", true);
+    return;
+  }
+  const now = $("when").value ? new Date($("when").value) : new Date();
+  const r = evaluate(data.signs, now, { permitZone: store.get("permitZone") });
+
+  let cls = "yes", big = "Yes, park here";
+  if (!r.canPark) { cls = "no"; big = "Don't park here"; }
+  else if (r.leaveBy && r.leaveBy - now < 60 * 60_000) { cls = "soon"; big = `Only until ${formatTime(r.leaveBy, now)}`; }
+  else if (r.leaveBy) big = `Yes, until ${formatTime(r.leaveBy, now)}`;
+
+  const notes = [...r.notes];
+  if (data.uncertain.length) notes.push("Some of the sign was unclear. Check “What I read” below before you rely on this.");
+  $("verdict").className = `verdict ${cls}`;
+  $("verdict").innerHTML = `<p class="big"></p><p class="why"></p>${notes.length ? "<ul></ul>" : ""}`;
+  $("verdict").querySelector(".big").textContent = big;
+  $("verdict").querySelector(".why").textContent = r.reason;
+  const ul = $("verdict").querySelector("ul");
+  for (const n of notes) ul.appendChild(Object.assign(document.createElement("li"), { textContent: n }));
+  $("result").hidden = false;
+
+  $("plates").replaceChildren(...data.signs.map((s) => {
+    const div = document.createElement("div");
+    div.className = "plate";
+    div.textContent = describePlate(s) + " ";
+    div.appendChild(Object.assign(document.createElement("code"), { textContent: `“${s.raw_text}”` }));
+    return div;
+  }));
+  $("uncertain").hidden = !data.uncertain.length;
+  $("uncertain").textContent = data.uncertain.length ? "⚠️ Unsure about: " + data.uncertain.join("; ") : "";
+  $("read").hidden = false;
+}
+
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+function describePlate(s) {
+  const kind = s.kind === "time_limit" ? (s.minutes ? formatLimit(s.minutes) : "Parking") : s.kind.replace(/_/g, " ");
+  const pay = s.payment !== "none" ? ` ${s.payment}` : "";
+  const time = s.start ? ` ${s.start}–${s.end}` : " all times";
+  const days = s.days.length && s.days.length < 7 ? ` ${dayRange(s.days)}` : "";
+  const arrow = { left: " ←", right: " →", both: " ↔", none: "" }[s.arrow];
+  return `${kind}${pay}${time}${days}${arrow}`;
+}
+function dayRange(days) {
+  const sorted = [...days].sort();
+  const contiguous = sorted.every((d, i) => i === 0 || d === sorted[i - 1] + 1);
+  return contiguous && sorted.length > 2 ? `${DAYS[sorted[0]]}–${DAYS[sorted.at(-1)]}` : sorted.map((d) => DAYS[d]).join(", ");
+}
+</script>
+</body>
+</html>

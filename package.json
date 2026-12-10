@@ -1,0 +1,22 @@
+{
+  "name": "parkcheck",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "TZ=Australia/Melbourne node --test test/",
+    "start": "node --env-file-if-exists=.env server.js",
+    "eval": "TZ=Australia/Melbourne node --env-file-if-exists=.env scripts/eval.js",
+    "make-signs": "node scripts/make-signs.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.135.0"
+  }
+}
