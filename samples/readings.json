@@ -1,7 +1,168 @@
 {
   "mock": true,
   "readings": {
+    "2p-9am-6pm": {
+      "name": "2P 9am–6pm",
+      "image": "/samples/photos/2p-9am-6pm.jpg",
+      "focus": "45% 50%",
+      "credit": {
+        "title": "Parking sign - 2P - 9am to 6pm",
+        "creator": "Matthew Paul Argall",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "source": "https://www.flickr.com/photos/79157069@N03/24472236753"
+      },
+      "readable": true,
+      "summary": "2P 9am–6pm, every day",
+      "uncertain": [],
+      "signs": [
+        {
+          "kind": "time_limit",
+          "minutes": 120,
+          "payment": "none",
+          "days": [],
+          "start": "09:00",
+          "end": "18:00",
+          "permit_zone": null,
+          "tow_away": false,
+          "arrow": "right",
+          "raw_text": "2P 9AM-6PM"
+        }
+      ]
+    },
+    "parking-area-2p": {
+      "name": "Parking area 2P",
+      "image": "/samples/photos/parking-area-2p.jpg",
+      "focus": "58% 40%",
+      "credit": {
+        "title": "Signs - Owner Onus Applies, Parking Area 2P Unless Otherwise Specified",
+        "creator": "Matthew Paul Argall",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "source": "https://www.flickr.com/photos/79157069@N03/28848684051"
+      },
+      "readable": true,
+      "summary": "2P at all times across the parking area, unless another sign says otherwise",
+      "uncertain": [],
+      "signs": [
+        {
+          "kind": "time_limit",
+          "minutes": 120,
+          "payment": "none",
+          "days": [],
+          "start": null,
+          "end": null,
+          "permit_zone": null,
+          "tow_away": false,
+          "arrow": "none",
+          "raw_text": "PARKING AREA 2P UNLESS OTHERWISE SPECIFIED"
+        }
+      ]
+    },
+    "loading-zone-9am-5pm": {
+      "name": "Loading zone 9am–5pm",
+      "image": "/samples/photos/loading-zone-9am-5pm.jpg",
+      "focus": "48% 40%",
+      "credit": {
+        "title": "Sign: Loading Zone, 9am to 5pm",
+        "creator": "Matthew Paul Argall",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "source": "https://www.flickr.com/photos/79157069@N03/42703335761"
+      },
+      "readable": true,
+      "summary": "Loading zone 9am–5pm, every day",
+      "uncertain": [],
+      "signs": [
+        {
+          "kind": "loading_zone",
+          "minutes": null,
+          "payment": "none",
+          "days": [],
+          "start": "09:00",
+          "end": "17:00",
+          "permit_zone": null,
+          "tow_away": false,
+          "arrow": "right",
+          "raw_text": "LOADING ZONE 9AM-5PM"
+        }
+      ]
+    },
+    "no-stopping-tow-away": {
+      "name": "No stopping, tow-away",
+      "image": "/samples/photos/no-stopping-tow-away.jpg",
+      "focus": "80% 50%",
+      "credit": {
+        "title": "No standing sign and tow away sign on Operations Road, Melbourne Airport",
+        "creator": "philip.mallis",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "source": "https://www.flickr.com/photos/122687277@N03/53058575826"
+      },
+      "readable": true,
+      "summary": "No stopping at any time, both directions; tow-away area",
+      "uncertain": [],
+      "signs": [
+        {
+          "kind": "no_stopping",
+          "minutes": null,
+          "payment": "none",
+          "days": [],
+          "start": null,
+          "end": null,
+          "permit_zone": null,
+          "tow_away": true,
+          "arrow": "both",
+          "raw_text": "NO STOPPING (symbol) + TOW AWAY (symbol)"
+        }
+      ]
+    },
+    "permit-zone-no-stopping": {
+      "name": "Permit zone beside no stopping",
+      "image": "/samples/photos/permit-zone-no-stopping.jpg",
+      "focus": "50% 30%",
+      "credit": {
+        "title": "Permit zone / No standing",
+        "creator": "gemsling",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "source": "https://www.flickr.com/photos/23876767@N00/374364663"
+      },
+      "readable": true,
+      "summary": "Permit zone for horse-drawn vehicles to the left; no stopping to the right",
+      "uncertain": [
+        "The permit plate is for horse-drawn vehicles, not a resident permit area"
+      ],
+      "signs": [
+        {
+          "kind": "permit_zone",
+          "minutes": null,
+          "payment": "none",
+          "days": [],
+          "start": null,
+          "end": null,
+          "permit_zone": null,
+          "tow_away": false,
+          "arrow": "left",
+          "raw_text": "PERMIT ZONE HORSE DRAWN VEHICLE"
+        },
+        {
+          "kind": "no_stopping",
+          "minutes": null,
+          "payment": "none",
+          "days": [],
+          "start": null,
+          "end": null,
+          "permit_zone": null,
+          "tow_away": false,
+          "arrow": "right",
+          "raw_text": "NO STOPPING (symbol)"
+        }
+      ]
+    },
     "01-2p-weekdays": {
+      "name": "2P weekdays",
+      "image": "/samples/01-2p-weekdays.png",
       "readable": true,
       "summary": "2P 8AM-6PM MON-FRI",
       "uncertain": [],
@@ -27,6 +188,8 @@
       ]
     },
     "02-2p-meter-with-saturday": {
+      "name": "2P meter, Saturday",
+      "image": "/samples/02-2p-meter-with-saturday.png",
       "readable": true,
       "summary": "2P METER 7.30AM-6.30PM MON-FRI 7.30AM-12.30PM SAT",
       "uncertain": [],
@@ -66,6 +229,8 @@
       ]
     },
     "03-meter-over-clearway": {
+      "name": "Clearway over 1P meter",
+      "image": "/samples/03-meter-over-clearway.png",
       "readable": true,
       "summary": "CLEARWAY 4.30PM-6.30PM MON-FRI TOW AWAY AREA / 1P METER 9.30AM-4.30PM MON-FRI",
       "uncertain": [],
@@ -109,6 +274,8 @@
       ]
     },
     "04-no-stopping": {
+      "name": "No stopping",
+      "image": "/samples/04-no-stopping.png",
       "readable": true,
       "summary": "NO STOPPING",
       "uncertain": [],
@@ -128,6 +295,8 @@
       ]
     },
     "05-quarter-p": {
+      "name": "¼P",
+      "image": "/samples/05-quarter-p.png",
       "readable": true,
       "summary": "¼P 7AM-7PM",
       "uncertain": [],
@@ -147,6 +316,8 @@
       ]
     },
     "06-loading-zone-then-2p": {
+      "name": "Loading zone, then 2P",
+      "image": "/samples/06-loading-zone-then-2p.png",
       "readable": true,
       "summary": "LOADING ZONE 30 MIN 7AM-6PM MON-FRI / 2P 6PM-10PM",
       "uncertain": [],
@@ -184,6 +355,8 @@
       ]
     },
     "07-permit-exempt": {
+      "name": "Permit zone exempt",
+      "image": "/samples/07-permit-exempt.png",
       "readable": true,
       "summary": "2P 8AM-6PM MON-SAT AREA B PERMITS EXCEPTED",
       "uncertain": [],
@@ -210,6 +383,8 @@
       ]
     },
     "08-no-parking-morning": {
+      "name": "No parking mornings",
+      "image": "/samples/08-no-parking-morning.png",
       "readable": true,
       "summary": "NO PARKING 7AM-9AM MON-FRI",
       "uncertain": [],
@@ -235,6 +410,8 @@
       ]
     },
     "09-meter-over-clearway-messy": {
+      "name": "Clearway, messy photo",
+      "image": "/samples/09-meter-over-clearway-messy.png",
       "readable": true,
       "summary": "CLEARWAY 4.30PM-6.30PM MON-FRI TOW AWAY AREA / 1P METER 9.30AM-4.30PM MON-FRI",
       "uncertain": [],

@@ -27,5 +27,15 @@ Photos without a `.json` are still read and printed, just not graded.
 ## Demo site
 
 - `npm run build` assembles `dist/` (page, rules engine, sample signs). Netlify runs it with `DEMO_MODE=samples`, which hides live photo reading.
-- `samples/readings.json` holds the sample readings. `npm run mock-samples` builds them from the answer keys in `test/signs/cases.js`; `npm run read-samples` has Claude read them for real instead (needs `ANTHROPIC_API_KEY`).
+- `samples/readings.json` holds the sample readings. `npm run mock-samples` builds them from `samples/photos.json` (real photos, read by hand) and the answer keys in `test/signs/cases.js`; `npm run read-samples` has Claude read them for real instead (needs `ANTHROPIC_API_KEY`).
 - `netlify/live/read-sign.mjs` is a ready serverless version of the API with daily caps (30 reads a day, 3 per visitor, counted in Netlify Blobs). It isn't deployed; `netlify.toml` says how to turn it on.
+
+## Photo credits
+
+The real sign photos in `samples/photos/` are openly licensed and were resized for the demo. Their hand-made readings are in `samples/photos.json`.
+
+- "Parking sign - 2P - 9am to 6pm" by Matthew Paul Argall, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), [source](https://www.flickr.com/photos/79157069@N03/24472236753)
+- "Signs - Owner Onus Applies, Parking Area 2P Unless Otherwise Specified" by Matthew Paul Argall, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), [source](https://www.flickr.com/photos/79157069@N03/28848684051)
+- "Sign: Loading Zone, 9am to 5pm" by Matthew Paul Argall, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), [source](https://www.flickr.com/photos/79157069@N03/42703335761)
+- "No standing sign and tow away sign on Operations Road, Melbourne Airport" by philip.mallis, [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/), [source](https://www.flickr.com/photos/122687277@N03/53058575826). The resized copy is shared under the same licence.
+- "Permit zone / No standing" by gemsling, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), [source](https://www.flickr.com/photos/23876767@N00/374364663)

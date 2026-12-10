@@ -57,12 +57,13 @@
   .strip button { flex: 0 0 auto; width: 76px; padding: 4px; border: 2px solid var(--line); border-radius: 10px;
           background: var(--bg); cursor: pointer; scroll-snap-align: start; }
   .strip button[aria-pressed=true] { border-color: var(--accent); }
-  .strip img { display: block; width: 100%; height: 110px; object-fit: contain; }
+  .strip img { display: block; width: 100%; height: 110px; object-fit: cover; border-radius: 6px; }
   .when { display: flex; gap: 8px; align-items: center; }
   .when label { font-size: 14px; color: var(--muted); white-space: nowrap; }
   .when input { flex: 1; min-width: 0; }
   .source { font-size: 13px; color: var(--muted); text-align: center; margin: 0; }
-  .sub a { color: inherit; }
+  .sub a, .source a { color: inherit; }
+  #photo { width: 100%; }
   [data-mode=samples] .live { display: none !important; }
   .demo-note { display: none; }
   [data-mode=samples] .demo-note { display: block; }
@@ -93,6 +94,7 @@
   </div>
 
   <img id="photo" alt="Sign photo">
+  <p class="source" id="credit" hidden></p>
   <p id="status" class="status" hidden></p>
 
   <section id="result" hidden>
@@ -137,31 +139,26 @@ $("now").addEventListener("click", () => { $("when").value = ""; rerender(); });
 
 // Sample signs: Claude read these once ahead of time (samples/readings.json), so trying
 // them is instant and free. Only your own photos go to the live API.
-const SAMPLE_NAMES = {
-  "01-2p-weekdays": "2P weekdays",
-  "02-2p-meter-with-saturday": "2P meter, Saturday",
-  "03-meter-over-clearway": "Clearway over 1P meter",
-  "04-no-stopping": "No stopping",
-  "05-quarter-p": "¼P",
-  "06-loading-zone-then-2p": "Loading zone, then 2P",
-  "07-permit-exempt": "Permit zone exempt",
-  "08-no-parking-morning": "No parking mornings",
-  "09-meter-over-clearway-messy": "Clearway, messy photo",
-};
 fetch("/samples/readings.json").then((r) => (r.ok ? r.json() : null)).then((saved) => {
   if (!saved) return;
   const buttons = Object.keys(saved.readings).map((id) => {
     const b = document.createElement("button");
     b.type = "button";
     b.setAttribute("aria-pressed", "false");
-    b.setAttribute("aria-label", SAMPLE_NAMES[id] ?? id);
-    b.appendChild(Object.assign(document.createElement("img"), { src: `/samples/${id}.png`, alt: "", loading: "lazy" }));
+    const sample = saved.readings[id];
+    b.setAttribute("aria-label", sample.name);
+    b.title = sample.name;
+    const thumb = Object.assign(document.createElement("img"), { src: sample.image, alt: "", loading: "lazy" });
+    if (sample.focus) thumb.style.objectPosition = sample.focus; // keep the sign in the crop
+    b.appendChild(thumb);
     b.addEventListener("click", () => {
       buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-      $("photo").src = `/samples/${id}.png`;
+      $("photo").src = sample.image;
+      $("photo").alt = `Sample sign: ${sample.name}`;
       $("photo").style.display = "block";
+      showCredit(sample.credit);
       setStatus("");
-      lastSigns = saved.readings[id];
+      lastSigns = sample;
       rerender();
     });
     return b;
@@ -176,6 +173,7 @@ $("camera").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
   document.querySelectorAll("#strip button").forEach((x) => x.setAttribute("aria-pressed", "false"));
+  showCredit(null);
   $("photo").src = URL.createObjectURL(file);
   $("photo").style.display = "block";
   const image = await shrink(file);
@@ -224,6 +222,14 @@ async function ask(payload) {
   } catch (err) {
     setStatus(err.message, true);
   }
+}
+
+// Real sample photos are openly licensed: credit the photographer under the photo.
+function showCredit(c) {
+  $("credit").hidden = !c;
+  if (!c) return;
+  const link = (text, href) => Object.assign(document.createElement("a"), { textContent: text, href, target: "_blank", rel: "noopener" });
+  $("credit").replaceChildren("Photo: ", link(c.title, c.source), ` by ${c.creator}, `, link(c.license, c.licenseUrl), " (resized)");
 }
 
 function setStatus(msg, isError = false) {
