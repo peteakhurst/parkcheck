@@ -22,6 +22,7 @@
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 -apple-system, system-ui, sans-serif;
          padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
   main { max-width: 520px; margin: 0 auto; display: grid; gap: 14px; }
+  main > * { min-width: 0; } /* let the sample strip scroll instead of widening the page */
   h1 { font-size: 20px; margin: 4px 0 0; letter-spacing: -0.01em; }
   .sub { color: var(--muted); margin: 0; font-size: 14px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
@@ -51,6 +52,20 @@
   .warn { color: var(--warn); font-size: 14px; }
   .status { color: var(--muted); text-align: center; }
   .error { color: var(--no); }
+  .samples h2 { font-size: 14px; color: var(--muted); font-weight: 600; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .04em; }
+  .strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; }
+  .strip button { flex: 0 0 auto; width: 76px; padding: 4px; border: 2px solid var(--line); border-radius: 10px;
+          background: var(--bg); cursor: pointer; scroll-snap-align: start; }
+  .strip button[aria-pressed=true] { border-color: var(--accent); }
+  .strip img { display: block; width: 100%; height: 110px; object-fit: contain; }
+  .when { display: flex; gap: 8px; align-items: center; }
+  .when label { font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .when input { flex: 1; min-width: 0; }
+  .source { font-size: 13px; color: var(--muted); text-align: center; margin: 0; }
+  .sub a { color: inherit; }
+  [data-mode=samples] .live { display: none !important; }
+  .demo-note { display: none; }
+  [data-mode=samples] .demo-note { display: block; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -58,11 +73,24 @@
 <main>
   <header>
     <h1>ParkCheck</h1>
-    <p class="sub">Photograph the whole sign pole. Victorian signs.</p>
+    <p class="sub">Photograph a Victorian parking sign pole: Claude reads the signs, and plain rules code works out whether you can park, and until when. <a href="https://github.com/peteakhurst/parkcheck">Code on GitHub</a></p>
   </header>
 
-  <label class="snap" for="camera">📷 Check a sign</label>
+  <section class="card samples" id="samples" hidden>
+    <h2>No sign handy? Try one</h2>
+    <div class="strip" id="strip"></div>
+  </section>
+
+  <label class="snap live" for="camera">📷 Check your own sign</label>
   <input id="camera" type="file" accept="image/*" capture="environment">
+  <p class="source live" id="quota" hidden></p>
+  <p class="source demo-note">This demo uses sample signs only. Reading your own photo needs a Claude API key, so it runs locally: see the code on GitHub.</p>
+
+  <div class="card when">
+    <label for="when">Checking for</label>
+    <input id="when" type="datetime-local">
+    <button class="small" id="now" type="button">Now</button>
+  </div>
 
   <img id="photo" alt="Sign photo">
   <p id="status" class="status" hidden></p>
@@ -78,15 +106,11 @@
   </section>
 
   <details class="card">
-    <summary>Testing &amp; settings</summary>
-    <div class="row" style="flex-direction:column;align-items:stretch">
+    <summary>Settings: permit area<span class="live">, type a sign</span></summary>
+    <div class="row live" style="flex-direction:column;align-items:stretch">
       <label for="signText">Type a sign instead of a photo</label>
       <textarea id="signText" placeholder="e.g. 2P METER 7:30AM-6:30PM MON-FRI, CLEARWAY 4:30PM-6:30PM MON-FRI TOW AWAY"></textarea>
       <button class="small" id="readText">Read text</button>
-    </div>
-    <div class="row" style="flex-direction:column;align-items:stretch">
-      <label for="when">Pretend it's this time (blank = now)</label>
-      <input id="when" type="datetime-local">
     </div>
     <div class="row">
       <label for="permit">My resident permit area</label>
@@ -109,10 +133,49 @@ const store = {
 $("permit").value = store.get("permitZone");
 $("permit").addEventListener("input", (e) => { store.set("permitZone", e.target.value.trim()); rerender(); });
 $("when").addEventListener("input", rerender);
+$("now").addEventListener("click", () => { $("when").value = ""; rerender(); });
+
+// Sample signs: Claude read these once ahead of time (samples/readings.json), so trying
+// them is instant and free. Only your own photos go to the live API.
+const SAMPLE_NAMES = {
+  "01-2p-weekdays": "2P weekdays",
+  "02-2p-meter-with-saturday": "2P meter, Saturday",
+  "03-meter-over-clearway": "Clearway over 1P meter",
+  "04-no-stopping": "No stopping",
+  "05-quarter-p": "¼P",
+  "06-loading-zone-then-2p": "Loading zone, then 2P",
+  "07-permit-exempt": "Permit zone exempt",
+  "08-no-parking-morning": "No parking mornings",
+  "09-meter-over-clearway-messy": "Clearway, messy photo",
+};
+fetch("/samples/readings.json").then((r) => (r.ok ? r.json() : null)).then((saved) => {
+  if (!saved) return;
+  const buttons = Object.keys(saved.readings).map((id) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-pressed", "false");
+    b.setAttribute("aria-label", SAMPLE_NAMES[id] ?? id);
+    b.appendChild(Object.assign(document.createElement("img"), { src: `/samples/${id}.png`, alt: "", loading: "lazy" }));
+    b.addEventListener("click", () => {
+      buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      $("photo").src = `/samples/${id}.png`;
+      $("photo").style.display = "block";
+      setStatus("");
+      lastSigns = saved.readings[id];
+      rerender();
+    });
+    return b;
+  });
+  $("strip").replaceChildren(...buttons);
+  $("samples").hidden = false;
+  // Demo mode has nothing else to do, so open on the first sample
+  if (document.documentElement.dataset.mode === "samples") buttons[0]?.click();
+});
 
 $("camera").addEventListener("change", async (e) => {
   const file = e.target.files[0];
   if (!file) return;
+  document.querySelectorAll("#strip button").forEach((x) => x.setAttribute("aria-pressed", "false"));
   $("photo").src = URL.createObjectURL(file);
   $("photo").style.display = "block";
   const image = await shrink(file);
@@ -150,6 +213,10 @@ async function ask(payload) {
       body: JSON.stringify(payload),
     });
     const data = await res.json();
+    if (typeof data.remaining === "number") {
+      $("quota").hidden = false;
+      $("quota").textContent = data.remaining ? `Live reads left for you today: ${data.remaining}` : "No live reads left today: the samples still work.";
+    }
     if (!res.ok) throw new Error(data.error || `Server error ${res.status}`);
     lastSigns = data;
     setStatus("");

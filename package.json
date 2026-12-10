@@ -1,7 +1,7 @@
 {
   "name": "parkcheck",
   "version": "1.0.0",
-  "description": "",
+  "description": "Photograph a Victorian parking sign pole and find out whether you can park, and until when",
   "main": "index.js",
   "directories": {
     "test": "test"
@@ -10,13 +10,17 @@
     "test": "TZ=Australia/Melbourne node --test test/",
     "start": "node --env-file-if-exists=.env server.js",
     "eval": "TZ=Australia/Melbourne node --env-file-if-exists=.env scripts/eval.js",
-    "make-signs": "node scripts/make-signs.js"
+    "make-signs": "node scripts/make-signs.js",
+    "read-samples": "node --env-file-if-exists=.env scripts/read-samples.js",
+    "build": "node scripts/build-site.js",
+    "mock-samples": "node scripts/mock-samples.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.135.0"
+    "@anthropic-ai/sdk": "^0.135.0",
+    "@netlify/blobs": "^11.1.12"
   }
 }

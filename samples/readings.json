@@ -1,0 +1,281 @@
+{
+  "mock": true,
+  "readings": {
+    "01-2p-weekdays": {
+      "readable": true,
+      "summary": "2P 8AM-6PM MON-FRI",
+      "uncertain": [],
+      "signs": [
+        {
+          "kind": "time_limit",
+          "minutes": 120,
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "start": "08:00",
+          "end": "18:00",
+          "permit_zone": null,
+          "payment": "none",
+          "tow_away": false,
+          "arrow": "none",
+          "raw_text": "2P 8AM-6PM MON-FRI"
+        }
+      ]
+    },
+    "02-2p-meter-with-saturday": {
+      "readable": true,
+      "summary": "2P METER 7.30AM-6.30PM MON-FRI 7.30AM-12.30PM SAT",
+      "uncertain": [],
+      "signs": [
+        {
+          "kind": "time_limit",
+          "minutes": 120,
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "start": "07:30",
+          "end": "18:30",
+          "permit_zone": null,
+          "payment": "meter",
+          "tow_away": false,
+          "arrow": "none",
+          "raw_text": "2P METER 7.30AM-6.30PM MON-FRI 7.30AM-12.30PM SAT"
+        },
+        {
+          "kind": "time_limit",
+          "minutes": 120,
+          "days": [
+            6
+          ],
+          "start": "07:30",
+          "end": "12:30",
+          "permit_zone": null,
+          "payment": "meter",
+          "tow_away": false,
+          "arrow": "none",
+          "raw_text": "2P METER 7.30AM-6.30PM MON-FRI 7.30AM-12.30PM SAT"
+        }
+      ]
+    },
+    "03-meter-over-clearway": {
+      "readable": true,
+      "summary": "CLEARWAY 4.30PM-6.30PM MON-FRI TOW AWAY AREA / 1P METER 9.30AM-4.30PM MON-FRI",
+      "uncertain": [],
+      "signs": [
+        {
+          "kind": "clearway",
+          "minutes": null,
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "start": "16:30",
+          "end": "18:30",
+          "permit_zone": null,
+          "payment": "none",
+          "tow_away": true,
+          "arrow": "none",
+          "raw_text": "CLEARWAY 4.30PM-6.30PM MON-FRI TOW AWAY AREA"
+        },
+        {
+          "kind": "time_limit",
+          "minutes": 60,
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "start": "09:30",
+          "end": "16:30",
+          "permit_zone": null,
+          "payment": "meter",
+          "tow_away": false,
+          "arrow": "none",
+          "raw_text": "1P METER 9.30AM-4.30PM MON-FRI"
+        }
+      ]
+    },
+    "04-no-stopping": {
+      "readable": true,
+      "summary": "NO STOPPING",
+      "uncertain": [],
+      "signs": [
+        {
+          "kind": "no_stopping",
+          "minutes": null,
+          "days": [],
+          "start": null,
+          "end": null,
+          "permit_zone": null,
+          "payment": "none",
+          "tow_away": false,
+          "arrow": "none",
+          "raw_text": "NO STOPPING"
+        }
+      ]
+    },
+    "05-quarter-p": {
+      "readable": true,
+      "summary": "¼P 7AM-7PM",
+      "uncertain": [],
+      "signs": [
+        {
+          "kind": "time_limit",
+          "minutes": 15,
+          "days": [],
+          "start": "07:00",
+          "end": "19:00",
+          "permit_zone": null,
+          "payment": "none",
+          "tow_away": false,
+          "arrow": "none",
+          "raw_text": "¼P 7AM-7PM"
+        }
+      ]
+    },
+    "06-loading-zone-then-2p": {
+      "readable": true,
+      "summary": "LOADING ZONE 30 MIN 7AM-6PM MON-FRI / 2P 6PM-10PM",
+      "uncertain": [],
+      "signs": [
+        {
+          "kind": "loading_zone",
+          "minutes": 30,
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "start": "07:00",
+          "end": "18:00",
+          "permit_zone": null,
+          "payment": "none",
+          "tow_away": false,
+          "arrow": "none",
+          "raw_text": "LOADING ZONE 30 MIN 7AM-6PM MON-FRI"
+        },
+        {
+          "kind": "time_limit",
+          "minutes": 120,
+          "days": [],
+          "start": "18:00",
+          "end": "22:00",
+          "permit_zone": null,
+          "payment": "none",
+          "tow_away": false,
+          "arrow": "none",
+          "raw_text": "2P 6PM-10PM"
+        }
+      ]
+    },
+    "07-permit-exempt": {
+      "readable": true,
+      "summary": "2P 8AM-6PM MON-SAT AREA B PERMITS EXCEPTED",
+      "uncertain": [],
+      "signs": [
+        {
+          "kind": "time_limit",
+          "minutes": 120,
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "start": "08:00",
+          "end": "18:00",
+          "permit_zone": "B",
+          "payment": "none",
+          "tow_away": false,
+          "arrow": "none",
+          "raw_text": "2P 8AM-6PM MON-SAT AREA B PERMITS EXCEPTED"
+        }
+      ]
+    },
+    "08-no-parking-morning": {
+      "readable": true,
+      "summary": "NO PARKING 7AM-9AM MON-FRI",
+      "uncertain": [],
+      "signs": [
+        {
+          "kind": "no_parking",
+          "minutes": null,
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "start": "07:00",
+          "end": "09:00",
+          "permit_zone": null,
+          "payment": "none",
+          "tow_away": false,
+          "arrow": "none",
+          "raw_text": "NO PARKING 7AM-9AM MON-FRI"
+        }
+      ]
+    },
+    "09-meter-over-clearway-messy": {
+      "readable": true,
+      "summary": "CLEARWAY 4.30PM-6.30PM MON-FRI TOW AWAY AREA / 1P METER 9.30AM-4.30PM MON-FRI",
+      "uncertain": [],
+      "signs": [
+        {
+          "kind": "clearway",
+          "minutes": null,
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "start": "16:30",
+          "end": "18:30",
+          "permit_zone": null,
+          "payment": "none",
+          "tow_away": true,
+          "arrow": "none",
+          "raw_text": "CLEARWAY 4.30PM-6.30PM MON-FRI TOW AWAY AREA"
+        },
+        {
+          "kind": "time_limit",
+          "minutes": 60,
+          "days": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "start": "09:30",
+          "end": "16:30",
+          "permit_zone": null,
+          "payment": "meter",
+          "tow_away": false,
+          "arrow": "none",
+          "raw_text": "1P METER 9.30AM-4.30PM MON-FRI"
+        }
+      ]
+    }
+  }
+}

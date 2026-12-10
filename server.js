@@ -39,7 +39,14 @@ const server = http.createServer(async (req, res) => {
       console.log(`read sign in ${Date.now() - started}ms:`, result.summary);
       return send(res, 200, result);
     }
-    const file = STATIC[req.url.split("?")[0]];
+    // Sample signs: the same paths the Netlify build publishes
+    const urlPath = req.url.split("?")[0];
+    const sample = urlPath.match(/^\/samples\/([\w-]+\.png|readings\.json)$/)?.[1];
+    if (req.method === "GET" && sample) {
+      const file = sample.endsWith(".png") ? path.join(ROOT, "test/signs", sample) : path.join(ROOT, "samples", sample);
+      return send(res, 200, await fs.readFile(file), sample.endsWith(".png") ? "image/png" : "application/json");
+    }
+    const file = STATIC[urlPath];
     if (req.method === "GET" && file) {
       const body = await fs.readFile(path.join(ROOT, file));
       return send(res, 200, body, TYPES[path.extname(file)]);

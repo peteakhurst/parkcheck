@@ -1,0 +1,12 @@
+# Demo mode: a static site with the sample signs (mock readings, no API key).
+# To turn on live photo reading: set ANTHROPIC_API_KEY on the site, move
+# netlify/live/read-sign.mjs to netlify/functions/, and drop DEMO_MODE below.
+[build]
+  command = "node scripts/build-site.js"
+  publish = "dist"
+  environment = { DEMO_MODE = "samples" }
+
+[[headers]]
+  for = "/samples/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
