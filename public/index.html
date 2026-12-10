@@ -135,9 +135,16 @@ const store = {
 $("permit").value = store.get("permitZone");
 $("permit").addEventListener("input", (e) => { store.set("permitZone", e.target.value.trim()); rerender(); });
 $("when").addEventListener("input", rerender);
-$("now").addEventListener("click", () => { $("when").value = ""; rerender(); });
+// Show the actual time in the box instead of a blank dd/mm/yyyy placeholder.
+function setNow() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  $("when").value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+setNow();
+$("now").addEventListener("click", () => { setNow(); rerender(); });
 
-// Sample signs: Claude read these once ahead of time (samples/readings.json), so trying
+// Sample signs: readings prepared ahead of time (samples/readings.json), so trying
 // them is instant and free. Only your own photos go to the live API.
 fetch("/samples/readings.json").then((r) => (r.ok ? r.json() : null)).then((saved) => {
   if (!saved) return;
